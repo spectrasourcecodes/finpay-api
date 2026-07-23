@@ -53,6 +53,9 @@ const register = async (req, res) => {
     
     // Generate token
     const token = generateToken(user._id);
+    
+    // Send welcome notification
+    // await triggerWelcomeNotification(user._id, user.fullName, user.email);
 
     // Return user data (excluding password)
     const userData = {
