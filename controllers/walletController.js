@@ -316,23 +316,23 @@ const transferFunds = async (req, res) => {
       }
     });
 
-    // Send debit alert to sender
-    await sendDebitAlert(
-      req.user.id,
-      amount,
-      senderWallet.nairaBalance,
-      reference,
-      description || `Transfer to ${recipient.email}`
-    );
+    // // Send debit alert to sender
+    // await sendDebitAlert(
+    //   req.user.id,
+    //   amount,
+    //   senderWallet.nairaBalance,
+    //   reference,
+    //   description || `Transfer to ${recipient.email}`
+    // );
 
-    // Send credit alert to recipient
-    await sendCreditAlert(
-      recipient._id,
-      amount,
-      recipientWallet.nairaBalance,
-      reference,
-      description || `Transfer from ${req.user.email}`
-    );
+    // // Send credit alert to recipient
+    // await sendCreditAlert(
+    //   recipient._id,
+    //   amount,
+    //   recipientWallet.nairaBalance,
+    //   reference,
+    //   description || `Transfer from ${req.user.email}`
+    // );
 
     successResponse(res, 'Transfer successful', { amount, recipient: recipient.email });
   } catch (error) {
