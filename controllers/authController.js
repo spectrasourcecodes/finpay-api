@@ -20,7 +20,7 @@ const generateToken = (id) => {
 // @access  Public
 const register = async (req, res) => {
   try {
-    // Validate request
+    // Check validation errors
     const errors = validationResult(req);
     if (!errors.isEmpty()) {
       return errorResponse(res, 'Validation failed', 400, errors.array());
@@ -28,17 +28,10 @@ const register = async (req, res) => {
 
     const { fullName, email, phone, password } = req.body;
 
-    // Check if user already exists
-    const existingUser = await User.findOne({
-      $or: [{ email }, { phone }]
-    });
-
-    if (existingUser) {
-      return errorResponse(
-        res,
-        'User already exists with this email or phone',
-        400
-      );
+    // Check if user exists
+    const userExists = await User.findOne({ $or: [{ email }, { phone }] });
+    if (userExists) {
+      return errorResponse(res, 'User already exists with this email or phone', 400);
     }
 
     // Create user
@@ -46,61 +39,34 @@ const register = async (req, res) => {
       fullName,
       email,
       phone,
-      password
+      password,
     });
-
-    // Create user's wallet
+    
+    // Create wallet for user
     await Wallet.create({
       user: user._id,
       nairaBalance: 0,
       btcBalance: 0,
       ethBalance: 0,
-      usdtBalance: 0
+      usdtBalance: 0,
     });
-
-    // Generate authentication token
+    
+    // Generate token
     const token = generateToken(user._id);
 
-    // Send welcome notification (do not interrupt registration if it fails)
-    try {
-      await triggerWelcomeNotification(
-        user._id,
-        user.fullName,
-        user.email
-      );
-    } catch (notificationError) {
-      console.error(
-        'Welcome notification failed:',
-        notificationError.message || notificationError
-      );
-    }
-
-    // Prepare response
+    // Return user data (excluding password)
     const userData = {
       id: user._id,
       fullName: user.fullName,
       email: user.email,
       phone: user.phone,
-      isAdmin: user.isAdmin
+      isAdmin: user.isAdmin,
     };
 
-    return successResponse(
-      res,
-      'Registration successful',
-      {
-        user: userData,
-        token
-      },
-      201
-    );
-
+    successResponse(res, 'Registration successful', { user: userData, token }, 201);
   } catch (error) {
     console.error('Registration error:', error);
-    return errorResponse(
-      res,
-      'Server error during registration',
-      500
-    );
+    errorResponse(res, 'Server error during registration', 500);
   }
 };
 
